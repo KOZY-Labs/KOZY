@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomSheet from '@gorhom/bottom-sheet';
 import AppText from '@/components/ui/appText';
 import AppButton from '@/components/ui/appButton';
-import { BottomSheetView, BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetView, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import useSheetBackdrop from '@/components/ui/drawer/useSheetBackdrop';
 
 import { colors } from '@/constants/colors';
 
@@ -61,6 +62,8 @@ const AppDrawer = forwardRef(
     // opened the keyboard is at the end of every text drawer we have, so bring the
     // end into view once the resize has settled.
     const scrollRef = useRef(null);
+    const backdrop = useSheetBackdrop(Keyboard.dismiss);
+
     useEffect(() => {
       if (!keyboard.isVisible || !scrollable) return undefined;
       const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
@@ -125,7 +128,7 @@ const AppDrawer = forwardRef(
         keyboardBehavior={keyboardBehavior}
         keyboardBlurBehavior={keyboardBlurBehavior}
         android_keyboardInputMode={android_keyboardInputMode}
-        onClose={Keyboard.dismiss}
+        {...backdrop}
         enablePanDownToClose
         // Don't let dragging the content (e.g. the wheel Picker) move the sheet —
         // only the handle drag / backdrop tap should dismiss it.
@@ -135,14 +138,6 @@ const AppDrawer = forwardRef(
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
         }}
-        backdropComponent={(props) => (
-            <BottomSheetBackdrop
-                {...props}
-                appearsOnIndex={0}
-                disappearsOnIndex={-1}
-                pressBehavior="close"
-            />
-        )}
         handleIndicatorStyle ={{ backgroundColor: colors.semantic.bottomSheet.handleIndicator }}
       >
         {scrollable ? (

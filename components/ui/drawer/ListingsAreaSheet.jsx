@@ -4,7 +4,8 @@
 import { forwardRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import useSheetBackdrop from '@/components/ui/drawer/useSheetBackdrop';
 
 import AppText from '@/components/ui/appText';
 import ResultVideoCard from '@/components/ui/resultVideoCard';
@@ -21,23 +22,17 @@ const ListingsAreaSheet = forwardRef(({ listings = [], onPressListing, onClose }
   // blanked the freshly shown listings.
   const snapPoints = ['55%', '90%'];
 
+  const backdrop = useSheetBackdrop(onClose);
+
   return (
     <BottomSheet
       ref={ref}
       index={-1}
       snapPoints={snapPoints}
       enablePanDownToClose
-      onClose={onClose}
+      {...backdrop}
       backgroundStyle={styles.sheetBackground}
       handleIndicatorStyle={styles.handleIndicator}
-      backdropComponent={(props) => (
-        <BottomSheetBackdrop
-          {...props}
-          appearsOnIndex={0}
-          disappearsOnIndex={-1}
-          pressBehavior="close"
-        />
-      )}
     >
       {/* Windowed list so a dense cluster (30+ leaves) only mounts cards near the
           viewport. Rendered unconditionally (empty data mounts no cards): gating it
